@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perlyn — Product Details</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Gilda+Display&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      background: #f3e4db;
+    }
+
+    body,
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    a,
+    span,
+    li,
+    button {
+      font-family: 'Cormorant Garamond', serif !important;
+    }
+
+    /* ✅ Price - Global (for desktop) */
+    .price {
+      font-family: 'Gilda Display', serif !important;
+      font-size: 26px;
+      font-weight: 700;
+      color: #b98474;
+      text-align: center;
+      display: block;
+      margin: 10px auto 10px auto;
+    }
+
+    /* Product Layout */
+    .product-detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin: 60px auto;
+      max-width: 1100px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* Gallery */
+    .product-gallery {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .gallery-images {
+      display: flex;
+      transition: transform 0.4s ease;
+    }
+
+    .gallery-images img {
+      width: 100%;
+      flex-shrink: 0;
+      height: auto;
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+      gap: 8px;
+    }
+
+    .gallery-dots .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d3b7a6;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .gallery-dots .dot.active {
+      background: #b98474;
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .product-info h1 {
+      font-size: 42px;
+      margin-bottom: 8px;
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    .product-shade {
+      font-size: 18px;
+      color: #7b5b4a;
+      text-align: center;
+      margin-top: -4px;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    /* ✅ Price Row - Clean Center Alignment */
+    .price-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 10px 0 25px 0;
+      text-align: center;
+    }
+
+    /* ✨ Buttons - Unified Perlyn Theme */
+    .btn-add-cart,
+    .btn-buy-now {
+      border: none;
+      padding: 12px 0;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      flex: 1;
+      max-width: 160px;
+      outline: none;
+      background: #b98474;
+      /* unified tone */
+      transition: background 0.3s ease, transform 0.15s ease, opacity 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      /* removes blue overlay */
+    }
+
+    /* Hover - darker tone for depth */
+    .btn-add-cart:hover,
+    .btn-buy-now:hover {
+      background: #a56d5c;
+    }
+
+    /* Tap/Click - blink effect */
+    .btn-add-cart:active,
+    .btn-buy-now:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    /* Remove focus outline completely */
+    .btn-add-cart:focus,
+    .btn-buy-now:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    /* Info boxes */
+    .info-box {
+      background: #fff6f0;
+      border: 1px solid #e5cfc3;
+      padding: 15px 18px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .info-box h3 {
+      font-weight: 700;
+      font-size: 20px;
+      color: #b98474;
+      margin-bottom: 6px;
+    }
+
+    .info-box p {
+      margin: 0;
+      font-size: 17px;
+      color: #444;
+      line-height: 1.6;
+    }
+
+    /* Related Products */
+    .related {
+      max-width: 1100px;
+      margin: 60px auto;
+      padding: 20px;
+    }
+
+    .related h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 32px;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .related-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f9f2ef 100%);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .related-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .related-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #f3e4db;
+      color: #5a3e36;
+      border: 1px solid #e0c7bb;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ✅ Responsive Mobile Fix */
+    @media (max-width: 768px) {
+      .product-detail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        margin: 0 auto;
+        padding: 16px;
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .product-info h1 {
+        font-size: 28px;
+        margin: 10px 0 6px 0;
+      }
+
+      .price {
+        font-size: 22px;
+        font-weight: 600;
+        color: #b98474;
+        margin: 0 auto 10px auto;
+        text-align: center;
+        display: block;
+      }
+
+      .btn-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin-bottom: 25px;
+      }
+
+      .btn-add-cart,
+      .btn-buy-now {
+        flex: 1;
+        max-width: 160px;
+        padding: 12px 0;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .info-box {
+        text-align: left;
+        width: 100%;
+        background: #fff6f0;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .info-box h3 {
+        font-size: 18px;
+        color: #b98474;
+        margin-bottom: 4px;
+      }
+
+      .info-box p {
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      .footer {
+        margin-top: 40px;
+        text-align: center;
+        padding: 30px 15px;
+        background: #f3e4db;
+      }
+
+      .footer-col {
+        margin-bottom: 20px;
+      }
+
+      .footer-bottom {
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .dee-credit {
+        color: #b98474;
+        text-decoration: none;
+      }
+    }
+
+    /* === Header & Navbar === */
+    .header {
+      width: 100%;
+      background: #fff6f0;
+      border-bottom: 1px solid #e5cfc3;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text {
+      font-family: 'Gilda Display', serif;
+      font-size: 20px;
+      color: #b98474;
+      font-weight: 600;
+    }
+
+    .nav {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: #5a3e36;
+      font-weight: 500;
+      font-size: 17px;
+      transition: color 0.3s ease;
+    }
+
+    .nav a:hover {
+      color: #b98474;
+    }
+
+    /* === Cart Fixed Link === */
+    .cart-fixed {
+      text-decoration: none;
+      color: #5a3e36;
+      font-weight: 600;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .cart-fixed:hover {
+      color: #b98474;
+      transform: scale(1.05);
+    }
+
+    .cart-count {
+      font-family: 'Gilda Display', serif !important;
+      font-weight: 700;
+      font-size: 18px;
+      color: #a56d5c;
+      margin-left: 3px;
+      transition: all 0.25s ease;
+    }
+
+    /* subtle animation on count change */
+    .cart-count:hover {
+      transform: scale(1.1);
+      color: #b98474;
+    }
+
+    /* === Cart Fixed Emoji Icon Only === */
+    .cart-fixed {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 26px;
+      transition: transform 0.2s ease, color 0.3s ease;
+      color: #b98474;
+      /* Perlyn accent */
+    }
+
+    .cart-fixed:hover {
+      transform: scale(1.1);
+      color: #a56d5c;
+    }
+
+    /* 🧡 Cart Count Bubble */
+    .cart-count {
+      position: absolute;
+      top: 0px;
+      right: -8px;
+      background-color: #b98474;
+      color: #fff;
+      font-family: 'Gilda Display', serif;
+      font-size: 13px;
+      font-weight: 600;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    /* hide bubble when empty */
+    .cart-count:empty {
+      display: none;
+    }
+
+    /* 🧭 Responsive Adjustment: place cart near hamburger neatly */
+    @media (max-width: 768px) {
+      .cart-fixed {
+        position: absolute;
+        right: 60px;
+        top: 18px;
+        font-size: 18px;
+      }
+
+      .hamburger {
+        position: absolute;
+        right: 15px;
+        top: 20px;
+      }
+    }
+
+    /* === Hamburger (mobile) === */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .hamburger span {
+      width: 26px;
+      height: 3px;
+      background: #b98474;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+
+    /* === Mobile Menu Toggle === */
+    @media (max-width: 768px) {
+      .nav {
+        display: none;
+        flex-direction: column;
+        background: #fff6f0;
+        width: 100%;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        padding: 20px 0;
+        border-top: 1px solid #e5cfc3;
+      }
+
+      .nav.show {
+        display: flex;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .nav a {
+        padding: 10px 0;
+        font-size: 18px;
+      }
+    }
+
+    /* 🛒 Cart link emoji style */
+    #cartLink {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ✅ Add this below it */
+    #cartLink:hover {
+      color: #b98474;
+      transform: scale(1.05);
+      transition: all 0.2s ease;
+    }
+
+    /* =========================
+   Reviews Section — Perlyn Theme
+========================= */
+    .review-section {
+      background: #fff;
+      padding: 30px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin: 50px auto;
+      max-width: 1000px;
+    }
+
+    .reviews-list .review-box {
+      border-bottom: 1px solid #f0d9cd;
+      padding: 15px 0;
+    }
+
+    .review-box strong {
+      color: #3b2b2b;
+      font-size: 18px;
+    }
+
+    .review-box p {
+      color: #6b4f4f;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+
+    .review-box button {
+      background: #B98474;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .review-box button:hover {
+      opacity: 0.85;
+    }
+
+    .add-review {
+      margin-top: 25px;
+    }
+
+    .review-input,
+    .review-text {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 10px;
+      border: 1px solid #e0c7bb;
+      border-radius: 6px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      background: #fdf9f7;
+    }
+
+    .review-input:focus,
+    .review-text:focus {
+      outline: none;
+      border-color: #B98474;
+      box-shadow: 0 0 5px rgba(185, 132, 116, 0.4);
+    }
+
+    .review-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .review-actions .btn-secondary {
+      background: #B98474;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .review-actions .btn-secondary:hover {
+      background: #a56d5c;
+      opacity: 0.9;
+    }
+/* 💅 Fix: Remove mobile blue tap / selection highlight from stars */
+.star-rating {
+  -webkit-tap-highlight-color: transparent; /* removes tap highlight */
+  -webkit-user-select: none; /* stops blue selection flash */
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.star-rating span {
+  -webkit-tap-highlight-color: transparent; /* removes blue box on tap */
+  background: none !important;
+  outline: none !important;
+  border: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* also ensure focus styles don’t flash */
+.star-rating span:focus,
+.star-rating span:active {
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+    /* 🌟 Star Rating (Perlyn Theme) */
+    .star-rating {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-start;
+      margin-bottom: 15px;
+      font-size: 28px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .star-rating span {
+      color: #ddd;
+      transition: color 0.2s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      /* 🔥 Removes blue flash */
+      outline: none;
+      border: none;
+    }
+
+    .star-rating span:focus,
+    .star-rating span:active {
+      outline: none;
+      border: none;
+      background: transparent;
+    }
+
+    .star-rating span:hover,
+    .star-rating span:hover~span {
+      color: #ddd;
+      /* keeps hover isolated */
+    }
+
+    .star-rating span.active {
+      color: #B98474;
+      /* filled theme color */
+    }
+
+    .star-rating span:hover {
+      transform: scale(1.1);
+    }
+  </style>
+
+
+</head>
+
+<body>
+  <header class="header">
+    <div class="container nav-container">
+      <div class="logo">
+        <img src="assets/logo.png" width="45" height="45" alt="Perlyn Logo" />
+        <span class="brand-text">Perlyn Beauty</span>
+      </div>
+
+
+
+
+      <!-- Hamburger -->
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- 🛒 Cart Link Always Visible -->
+      <a href="cart.html" id="cartLink" class="cart-fixed">
+        🛒
+        <span class="cart-count"></span>
+      </a>
+
+      <!-- Nav Menu -->
+      <nav class="nav" id="nav-menu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="cart.html">Cart</a>
+        <a href="account.html" id="accountLink">My Account</a>
+        <a href="faq.html">FAQ</a>
+        <a href="aboutus.html">About Us</a>
+        <a href="menu.html">Menu</a>
+        <button id="logoutBtn" class="logout-btn" style="display:none;">Logout</button>
+      </nav>
+
+
+    </div>
+  </header>
+
+
+
+  <section class="product-detail" id="product-detail">
+    <div class="product-left">
+      <div class="product-gallery">
+        <div class="gallery-images" id="gallery-images"></div>
+        <div class="gallery-dots" id="gallery-dots"></div>
+      </div>
+    </div>
+
+    <div class="product-info">
+      <h1 id="product-name">Loading...</h1>
+      <p id="product-shade" class="product-shade"></p>
+
+      <div class="price-row">
+        <span class="price" id="product-price">₹0</span>
+        <div class="btn-row">
+          <button class="btn-add-cart" id="addToCartBtn">Add to Cart</button>
+          <button class="btn-buy-now" id="buyNowBtn">Buy Now</button>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <h3>Description</h3>
+        <p id="product-description">Loading...</p>
+      </div>
+
+      <div class="info-box">
+        <h3>Key Ingredients</h3>
+        <p id="product-ingredients"></p>
+      </div>
+
+      <div class="info-box">
+        <h3>Key Features</h3>
+        <p id="product-features"></p>
+      </div>
+
+      <div class="info-box">
+        <h3>Crucial Note</h3>
+        <p id="product-note"></p>
+      </div>
+
+      <div class="info-box">
+        <h3>Disclaimer</h3>
+        <p id="product-disclaimer"></p>
+      </div>
+    </div>
+  </section>
+  <!-- ✨ Customer Reviews Section -->
+  <section class="review-section">
+    <h2 class="section-title">Customer Reviews</h2>
+    <div id="reviews-container" class="reviews-list">
+      <p>Loading reviews...</p>
+    </div>
+
+    <div class="add-review">
+      <h3>Write a Review</h3>
+      <input type="text" id="reviewerName" placeholder="Your name" class="review-input">
+      <div class="star-rating" id="starRating">
+        <span data-value="1">★</span>
+        <span data-value="2">★</span>
+        <span data-value="3">★</span>
+        <span data-value="4">★</span>
+        <span data-value="5">★</span>
+      </div>
+
+      <textarea id="reviewText" placeholder="Write your review..." class="review-text"></textarea>
+      <button class="btn-secondary" onclick="submitReview()">Post Review</button>
+    </div>
+  </section>
+
+  <section class="related">
+    <h2>Related Products</h2>
+    <div class="related-grid" id="related-products">
+      <p>Loading related products...</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <!-- Brand Info -->
+      <div class="footer-col">
+        <h3>Perlyn</h3>
+        <p>Gloss that slays, tints that stay</p>
+        <p>Imported Formulas • Clean • Vegan • Cruelty-Free</p>
+        <p>Pan-India Shipping 🇮🇳 | Glow Without Limits</p>
+        <div class="social-icons" style="margin-top:10px;">
+          <a href="https://www.instagram.com/invites/contact/?utm_source=ig_contact_invite&utm_medium=copy_link&utm_content=z8v0z4q"
+            target="_blank">
+            <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram" width="28" height="28" />
+          </a>
+          <a href="https://wa.me/919176100456" target="_blank">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp" width="28" height="28" />
+          </a>
+          <a href="https://www.youtube.com/@PerlynBeauty" target="_blank">
+            <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" alt="YouTube" width="28" height="28" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Shop Links -->
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="shop.html">Lip Gloss</a></li>
+          <li><a href="shop.html">Lip Tint</a></li>
+        </ul>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="aboutus.html">About Us</a></li>
+          <li><a href="contactus.html">Contact Us</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="shipping.html">Shipping Policy</a></li>
+          <li><a href="refund.html">Return & Refund Policy</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="terms.html">Terms & Conditions</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 Perlyn. All Rights Reserved.</p>
+      <p><a href="https://www.deestudio.it.com" target="_blank" class="dee-credit">Made By DeeStudio</a></p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">Added to Cart</div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+  <script>
+    const supabase = window.supabase.createClient(
+      "https://rlxfpyrzxfheufhuetju.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+    );
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get("id");
+    // =========================
+    // Reviews System (Perlyn Beauty)
+    // =========================
+
+    // ===============================
+    // 🌸 PERLYN BEAUTY REVIEW SYSTEM
+    // ===============================
+
+    async function loadReviews() {
+      const container = document.getElementById("reviews-container");
+      container.innerHTML = "<p>Loading reviews...</p>";
+
+      // ✅ Get logged-in user session (to control edit/delete visibility)
+      const { data: { session } } = await supabase.auth.getSession();
+      const userId = session ? session.user.id : null;
+
+      // ✅ Fetch all reviews for this product
+      const { data, error } = await supabase
+        .from("reviews")
+        .select("*")
+        .eq("product_id", productId)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error(error);
+        container.innerHTML = "<p>Error loading reviews.</p>";
+        return;
+      }
+
+      if (!data.length) {
+        container.innerHTML = "<p>No reviews yet. Be the first to review this product!</p>";
+        return;
+      }
+
+      // ✅ Build review boxes dynamically
+      container.innerHTML = data.map(r => `
+    <div class="review-box" id="review-${r.id}">
+      <strong>${r.user_name}</strong> — ⭐${r.rating}
+      <p id="comment-${r.id}">${r.comment}</p>
+      ${r.user_id === userId
+          ? `
+            <div class="review-actions">
+              <button class="btn-secondary" onclick="editReview(${r.id}, '${r.comment.replace(/'/g, "\\'")}')">Edit</button>
+              <button class="btn-secondary" onclick="deleteReview(${r.id})">Delete</button>
+            </div>
+          `
+          : ""
+        }
+    </div>
+  `).join("");
+    }
+    // ===============================
+    // 🌟 Star Rating Selection Logic
+    // ===============================
+    let selectedRating = 0;
+
+    const stars = document.querySelectorAll("#starRating span");
+
+    stars.forEach(star => {
+      star.addEventListener("click", () => {
+        selectedRating = parseInt(star.getAttribute("data-value"));
+        updateStarDisplay(selectedRating);
+      });
+    });
+
+    function updateStarDisplay(rating) {
+      stars.forEach(s => {
+        const val = parseInt(s.getAttribute("data-value"));
+        s.classList.toggle("active", val <= rating);
+      });
+    }
+
+    // ===============================
+    // ✏️ ADD REVIEW
+    // ===============================
+    async function submitReview() {
+      const name = document.getElementById("reviewerName").value.trim();
+      const rating = selectedRating || 5; // default 5 if not selected
+      const comment = document.getElementById("reviewText").value.trim();
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Please login to post a review.");
+        window.location.href = "account.html";
+        return;
+      }
+
+      const userId = session.user.id;
+
+      if (!name || !comment) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const { error } = await supabase.from("reviews").insert([
+        { product_id: productId, user_name: name, rating: rating, comment: comment, user_id: userId }
+      ]);
+
+      if (error) {
+        console.error(error);
+        alert("Error submitting review.");
+        return;
+      }
+
+      document.getElementById("reviewerName").value = "";
+      document.getElementById("reviewText").value = "";
+      document.getElementById("reviewRating").value = "5";
+
+      showToast("Review added!");
+      loadReviews();
+    }
+
+    // ===============================
+    // 🗑️ DELETE REVIEW
+    // ===============================
+    async function deleteReview(id) {
+      if (!confirm("Are you sure you want to delete this review?")) return;
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Please login first.");
+        window.location.href = "account.html";
+        return;
+      }
+
+      const { error } = await supabase.from("reviews").delete().eq("id", id);
+      if (error) {
+        console.error(error);
+        alert("Error deleting review.");
+        return;
+      }
+
+      showToast("Review deleted!");
+      loadReviews();
+    }
+
+    // ===============================
+    // 🖊️ EDIT REVIEW
+    // ===============================
+    async function editReview(id, oldComment) {
+      const newComment = prompt("Edit your review:", oldComment);
+      if (newComment === null || newComment.trim() === "") return;
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Please login first.");
+        window.location.href = "account.html";
+        return;
+      }
+
+      const { error } = await supabase
+        .from("reviews")
+        .update({ comment: newComment.trim() })
+        .eq("id", id);
+
+      if (error) {
+        console.error(error);
+        alert("Error updating review.");
+        return;
+      }
+
+      showToast("Review updated!");
+      loadReviews();
+    }
+
+    // ===============================
+    // 🚀 Load reviews on page ready
+    // ===============================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadReviews();
+    });
+
+
+    function initGallery(images) {
+      const galleryContainer = document.getElementById("gallery-images");
+      const dotsContainer = document.getElementById("gallery-dots");
+      if (!galleryContainer || !images || images.length === 0) return;
+
+      galleryContainer.innerHTML = "";
+      dotsContainer.innerHTML = "";
+
+      images.forEach((imgUrl, i) => {
+        const img = document.createElement("img");
+        img.src = imgUrl;
+        galleryContainer.appendChild(img);
+
+        const dot = document.createElement("div");
+        dot.classList.add("dot");
+        if (i === 0) dot.classList.add("active");
+        dot.addEventListener("click", () => showImage(i, images.length));
+        dotsContainer.appendChild(dot);
+      });
+
+      let currentIndex = 0;
+
+      function showImage(index, total) {
+        currentIndex = index;
+        galleryContainer.style.transform = `translateX(-${index * 100}%)`;
+        document.querySelectorAll(".dot").forEach((d, i) => {
+          d.classList.toggle("active", i === index);
+        });
+      }
+
+      let startX = 0;
+      galleryContainer.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+      });
+      galleryContainer.addEventListener("touchend", (e) => {
+        let diff = e.changedTouches[0].clientX - startX;
+        if (diff > 50 && currentIndex > 0) {
+          showImage(currentIndex - 1, images.length);
+        } else if (diff < -50 && currentIndex < images.length - 1) {
+          showImage(currentIndex + 1, images.length);
+        }
+      });
+    }
+
+    async function loadProduct() {
+      if (!productId) {
+        document.getElementById("product-detail").innerHTML = "<p>Product not found.</p>";
+        return;
+      }
+
+      const { data: product, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("id", productId)
+        .single();
+
+      if (error || !product) {
+        document.getElementById("product-detail").innerHTML = "<p>Error loading product.</p>";
+        return;
+      }
+
+      let imagesArray = [];
+      if (product.image_urls && product.image_urls.length > 0) {
+        imagesArray = product.image_urls;
+      } else {
+        imagesArray = [product.image_url];
+      }
+      initGallery(imagesArray);
+
+      document.getElementById("product-name").innerText = product.name;
+      document.getElementById("product-shade").innerText = product.shade ? product.shade : "";
+      document.getElementById("product-price").innerText = "₹" + product.price;
+      document.getElementById("product-description").innerText = product.description || "No description available.";
+      document.getElementById("product-ingredients").innerText = product.key_ingredients || "—";
+      document.getElementById("product-features").innerText = product.key_features || "—";
+      document.getElementById("product-note").innerText = product.crucial_note || "—";
+      document.getElementById("product-disclaimer").innerText = product.disclaimer || "—";
+
+      document.getElementById("addToCartBtn").onclick = () => addToCart(product.id);
+      document.getElementById("buyNowBtn").onclick = async () => {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          window.location.href = "account.html";
+          return;
+        }
+        await addToCart(product.id);
+        window.location.href = "cart.html";
+      };
+
+      loadRelated(product.id);
+    }
+
+    async function addToCart(productId) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = "account.html";
+        return;
+      }
+      const userId = session.user.id;
+
+      let { data: existing } = await supabase.from("cart")
+        .select("id, quantity").eq("user_id", userId).eq("product_id", productId).single();
+
+      if (existing) {
+        await supabase.from("cart").update({ quantity: existing.quantity + 1 }).eq("id", existing.id);
+      } else {
+        await supabase.from("cart").insert([{ user_id: userId, product_id: productId, quantity: 1 }]);
+      }
+
+      showToast("Added to Cart");
+      updateCartCount();
+    }
+
+    async function loadRelated(currentId) {
+      const { data: products } = await supabase
+        .from("products")
+        .select("*")
+        .neq("id", currentId)
+        .limit(10);
+
+      const container = document.getElementById("related-products");
+      container.innerHTML = "";
+
+      if (!products || products.length === 0) {
+        container.innerHTML = "<p>No related products found.</p>";
+        return;
+      }
+
+      const shuffled = products.sort(() => 0.5 - Math.random());
+      shuffled.slice(0, 3).forEach(prod => {
+        const card = document.createElement("div");
+        card.classList.add("related-card");
+        card.innerHTML = `
+          <img src="${prod.image_url}" alt="${prod.name}">
+          <h3>${prod.name}</h3>
+          <span class="price">₹${prod.price}</span>
+        `;
+        card.addEventListener("click", () => {
+          window.location.href = "product.html?id=" + prod.id;
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    async function updateCartCount() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { count } = await supabase
+        .from("cart")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", session.user.id);
+
+      const countEl = document.querySelector(".cart-count");
+      if (count > 0) {
+        countEl.textContent = count;
+      } else {
+        countEl.textContent = "";
+      }
+    }
+
+
+    const hamburger = document.getElementById("hamburger");
+    const navMenu = document.getElementById("nav-Menu");
+    document.addEventListener("click", (e) => {
+      if (navMenu && hamburger && !navMenu.contains(e.target) && !hamburger.contains(e.target)) {
+        navMenu.classList.remove("show");
+        hamburger.classList.remove("active");
+      }
+    });
+
+    hamburger.addEventListener("click", () => {
+      navMenu.classList.toggle("show");
+      hamburger.classList.toggle("active");
+    });
+    // ✅ Auto close menu when clicking outside (premium UX touch)
+    document.addEventListener("click", (e) => {
+      if (!navMenu.contains(e.target) && !hamburger.contains(e.target)) {
+        navMenu.classList.remove("show");
+        hamburger.classList.remove("active");
+      }
+    });
+    loadProduct();
+    updateCartCount();
+  </script>
+</body>
+
+</html>

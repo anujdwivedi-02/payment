@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perlyn — Login</title>
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+  <style>
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: #f3e4db;
+      margin: 0;
+      padding: 0;
+    }
+
+    .account-container {
+      max-width: 400px;
+      margin: 60px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    input {
+      width: 90%;
+      max-width: 320px;
+      padding: 10px;
+      margin: 8px auto;
+      display: block;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+
+    .options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 90%;
+      max-width: 320px;
+      margin: 0 auto 10px auto;
+      font-size: 14px;
+    }
+
+    .options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .options label input[type="checkbox"] {
+      margin: 0;
+      transform: translateY(1px);
+    }
+
+    button {
+      width: 90%;
+      max-width: 320px;
+      margin: 10px auto;
+      display: block;
+      padding: 10px;
+      border: none;
+      background: #B98474;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #a07060;
+    }
+
+    .google-btn {
+      background: #fff;
+      color: #444;
+      border: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+    }
+
+    .google-btn img {
+      width: 20px;
+      height: 20px;
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 10px;
+      color: #B98474;
+    }
+
+    .link a {
+      text-decoration: none;
+      color: #B98474;
+    }
+
+    .link a:hover {
+      text-decoration: underline;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 15px;
+      color: green;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="account-container">
+    <h2>Login</h2>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+
+    <div class="options">
+      <label>
+        <input type="checkbox" id="rememberMe" />
+        Remember me
+      </label>
+      <span id="forgotPassword" style="color:#B98474; cursor:pointer;">Forgot password?</span>
+    </div>
+
+    <button id="submitBtn">Login</button>
+
+    <!-- Google Login Button -->
+    <button class="google-btn" id="googleLogin">
+      <img src="https://cdn-icons-png.flaticon.com/512/281/281764.png" alt="Google Logo" />
+      Continue with Google
+    </button>
+
+    <!-- Link to Register Page -->
+    <div class="link">
+      <a href="register.html">Don't have an account? Register</a>
+    </div>
+
+    <div id="messageBox" class="message"></div>
+  </div>
+
+  <script>
+    const supabase = window.supabase.createClient(
+      "https://rlxfpyrzxfheufhuetju.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+    );
+
+    // Load remembered credentials
+    window.addEventListener("DOMContentLoaded", () => {
+      const rememberedEmail = localStorage.getItem("rememberedEmail");
+      const rememberedPassword = localStorage.getItem("rememberedPassword");
+      if (rememberedEmail && rememberedPassword) {
+        document.getElementById("email").value = rememberedEmail;
+        document.getElementById("password").value = rememberedPassword;
+        document.getElementById("rememberMe").checked = true;
+      }
+    });
+
+    // Login function
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      if (!email || !password) return alert("Please fill all fields!");
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return alert(error.message);
+
+      // Save credentials if Remember Me checked
+      if (document.getElementById("rememberMe").checked) {
+        localStorage.setItem("rememberedEmail", email);
+        localStorage.setItem("rememberedPassword", password);
+      } else {
+        localStorage.removeItem("rememberedEmail");
+        localStorage.removeItem("rememberedPassword");
+      }
+
+      window.location.href = "index.html";
+    });
+
+    // Forgot password
+    document.getElementById("forgotPassword").addEventListener("click", async () => {
+      const email = document.getElementById("email").value;
+      if (!email) return alert("Enter your email first to reset password.");
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: "reset.html"
+      });
+      if (error) return alert(error.message);
+      alert("Password reset link sent to your email!");
+    });
+
+    // Google Login
+    document.getElementById("googleLogin").addEventListener("click", async () => {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: "index.html" }
+      });
+      if (error) return alert(error.message);
+    });
+
+    // Auto redirect if already logged in
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) window.location.href = "index.html";
+    })();
+  </script>
+</body>
+
+</html>

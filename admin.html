@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Perlyn Admin Panel</title>
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+  <style>
+    :root {
+      --bg: #f3e4db;
+      --panel: #fff8f4;
+      --accent: #b98474;
+      --text: #4b3b32;
+      --shadow: rgba(0, 0, 0, 0.08);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cormorant Garamond', serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: #fff;
+      box-shadow: 0 2px 8px var(--shadow);
+      padding: 18px 25px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    /* === Tabs Layout === */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      background: #fff6f0;
+      border-bottom: 2px solid #e7cfc3;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 14px 24px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.3s ease;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab:hover {
+      color: var(--accent);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom: 3px solid var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 30px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === Card & Form Styling === */
+    form {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px var(--shadow);
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #d9c2b8;
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-top: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #a36c5c;
+    }
+
+    .delete-btn {
+      background: #d9534f;
+    }
+
+    .delete-btn:hover {
+      background: #b33a36;
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    /* === Table Styling === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      box-shadow: 0 3px 10px var(--shadow);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 14px;
+      border-bottom: 1px solid #eee;
+      text-align: center;
+    }
+
+    th {
+      background: #f3e4db;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    img {
+      width: 60px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>Perlyn Admin Panel</header>
+
+  <!-- 🧭 TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('products')">🛍️ Products</div>
+    <div class="tab" onclick="showTab('add')">➕ Add Product</div>
+    <div class="tab" onclick="showTab('coupons')">💰 Coupons</div>
+  </div>
+
+  <!-- 🧩 PRODUCTS TAB -->
+  <div id="products" class="tab-content active">
+    <h2>All Products</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Shade</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Category</th>
+          <th>Bestseller</th>
+          <th>New</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="productsTable">
+        <tr><td colspan="9">Loading products...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 🧾 ADD PRODUCT TAB -->
+  <div id="add" class="tab-content">
+    <h2>Add / Update Product</h2>
+    <form id="productForm">
+      <input type="hidden" id="productId">
+
+      <label>Product Name:</label>
+      <input type="text" id="name" required>
+
+      <label>Shade Description:</label>
+      <input type="text" id="shade">
+
+      <label>Price (₹):</label>
+      <input type="number" id="price" step="0.01" required>
+
+      <label>Card Description:</label>
+      <textarea id="card_description"></textarea>
+
+      <label>Description:</label>
+      <textarea id="description"></textarea>
+
+      <label>Key Ingredients:</label>
+      <textarea id="key_ingredients"></textarea>
+
+      <label>Key Features:</label>
+      <textarea id="key_features"></textarea>
+
+      <label>Crucial Note:</label>
+      <textarea id="crucial_note"></textarea>
+
+      <label>Disclaimer:</label>
+      <textarea id="disclaimer"></textarea>
+
+      <label>Category:</label>
+      <select id="category"></select>
+
+      <label>Stock:</label>
+      <input type="number" id="stock" min="0" value="10" required>
+
+      <label>Bestseller:</label>
+      <select id="bestseller">
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+      </select>
+
+      <label>Newly Launched:</label>
+      <select id="newly_launched">
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+      </select>
+
+      <label>Product Images:</label>
+      <input type="file" id="images" accept="image/*" multiple>
+
+      <button type="submit">💾 Save Product</button>
+      <p id="status" class="status"></p>
+    </form>
+  </div>
+
+  <!-- 🎟️ COUPON TAB -->
+  <div id="coupons" class="tab-content">
+    <h2>Manage Coupons</h2>
+    <form id="couponForm">
+      <label>Coupon Code:</label>
+      <input type="text" id="couponCode" placeholder="E.g. DIWALI5" required>
+
+      <label>Description:</label>
+      <textarea id="couponDescription" placeholder="E.g. 5% off above ₹1499"></textarea>
+
+      <label>Discount (%):</label>
+      <input type="number" id="discountPercent" min="0" max="100" required>
+
+      <label>Minimum Purchase (₹):</label>
+      <input type="number" id="minPurchase" step="0.01">
+
+      <label>Expiry Date:</label>
+      <input type="date" id="expiryDate">
+
+      <button type="submit">💰 Add Coupon</button>
+      <p id="couponStatus" class="status"></p>
+    </form>
+
+    <h3>Existing Coupons</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Description</th>
+          <th>Discount</th>
+          <th>Min Purchase</th>
+          <th>Expires</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="couponTable">
+        <tr><td colspan="6">Loading coupons...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+<script>
+  // 🪄 TAB SWITCH
+  function showTab(id) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    document.querySelector(`.tab[onclick="showTab('${id}')"]`).classList.add("active");
+    document.getElementById(id).classList.add("active");
+  }
+
+  const supabase = window.supabase.createClient(
+    "https://rlxfpyrzxfheufhuetju.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+  );
+
+  const categorySelect = document.getElementById("category");
+  categorySelect.innerHTML = ["lip gloss", "lip tint", "limited edition", "bestseller", "newly launched"]
+    .map(c => `<option value="${c}">${c}</option>`).join("");
+
+  // 🛍 Load Products
+  async function loadProducts() {
+    const { data, error } = await supabase.from("products").select("*").order("id", { ascending: false });
+    const table = document.getElementById("productsTable");
+    if (error || !data?.length) {
+      table.innerHTML = "<tr><td colspan='9'>No products found.</td></tr>";
+      return;
+    }
+    table.innerHTML = data.map(p => `
+      <tr>
+        <td><img src="${p.image_url || ''}" alt=""></td>
+        <td>${p.name}</td>
+        <td>${p.shade || '-'}</td>
+        <td>₹${p.price}</td>
+        <td>${p.stock}</td>
+        <td>${p.category}</td>
+        <td>${p.bestseller ? "🔥" : "—"}</td>
+        <td>${p.newly_launched ? "🆕" : "—"}</td>
+        <td>
+          <button onclick="editProduct(${p.id})" class="edit-btn" style="background:#b8905a;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">✏️</button>
+          <button onclick="deleteProduct(${p.id})" class="delete-btn" style="margin-left:6px;">🗑️</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  // ✏️ Edit Product
+  async function editProduct(id) {
+    showTab("add"); // switch to Add/Edit tab
+    const { data, error } = await supabase.from("products").select("*").eq("id", id).single();
+    if (error || !data) return alert("❌ Could not fetch product.");
+
+    document.getElementById("productId").value = data.id;
+    document.getElementById("name").value = data.name || "";
+    document.getElementById("shade").value = data.shade || "";
+    document.getElementById("price").value = data.price || "";
+    document.getElementById("card_description").value = data.card_description || "";
+    document.getElementById("description").value = data.description || "";
+    document.getElementById("key_ingredients").value = data.key_ingredients || "";
+    document.getElementById("key_features").value = data.key_features || "";
+    document.getElementById("crucial_note").value = data.crucial_note || "";
+    document.getElementById("disclaimer").value = data.disclaimer || "";
+    document.getElementById("category").value = data.category || "lip gloss";
+    document.getElementById("stock").value = data.stock || 0;
+    document.getElementById("bestseller").value = data.bestseller ? "true" : "false";
+    document.getElementById("newly_launched").value = data.newly_launched ? "true" : "false";
+
+    document.getElementById("status").innerText = "✏️ Edit mode — make changes and click Save Product.";
+  }
+
+  // 💾 Add or Update Product
+  const form = document.getElementById("productForm");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = document.getElementById("productId").value;
+    const name = document.getElementById("name").value.trim();
+    const shade = document.getElementById("shade").value.trim();
+    const price = parseFloat(document.getElementById("price").value);
+    const card_description = document.getElementById("card_description").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const key_ingredients = document.getElementById("key_ingredients").value.trim();
+    const key_features = document.getElementById("key_features").value.trim();
+    const crucial_note = document.getElementById("crucial_note").value.trim();
+    const disclaimer = document.getElementById("disclaimer").value.trim();
+    const category = document.getElementById("category").value;
+    const stock = parseInt(document.getElementById("stock").value);
+    const bestseller = document.getElementById("bestseller").value === "true";
+    const newly_launched = document.getElementById("newly_launched").value === "true";
+    const files = document.getElementById("images").files;
+
+    let imageUrls = [];
+    if (files.length > 0) {
+      for (let file of files) {
+        const filePath = `images/${Date.now()}_${file.name}`;
+        const { error: uploadError } = await supabase.storage.from("product-images").upload(filePath, file);
+        if (uploadError) {
+          document.getElementById("status").innerText = "❌ Image upload failed.";
+          return;
+        }
+        const { data: urlData } = supabase.storage.from("product-images").getPublicUrl(filePath);
+        imageUrls.push(urlData.publicUrl);
+      }
+    }
+
+    const newData = {
+      name, shade, price, card_description, description,
+      key_ingredients, key_features, crucial_note, disclaimer,
+      category, stock, bestseller, newly_launched,
+      image_url: imageUrls[0] || null,
+      image_urls: imageUrls
+    };
+
+    let res;
+    if (id) {
+      res = await supabase.from("products").update(newData).eq("id", id);
+      document.getElementById("status").innerText = "✅ Product updated!";
+    } else {
+      res = await supabase.from("products").insert([newData]);
+      document.getElementById("status").innerText = "✅ Product added!";
+    }
+
+    form.reset();
+    document.getElementById("productId").value = "";
+    loadProducts();
+    showTab("products");
+  });
+
+  // 💣 Delete Product
+  async function deleteProduct(id) {
+    if (!confirm("Are you sure you want to delete this product?")) return;
+    await supabase.from("products").delete().eq("id", id);
+    loadProducts();
+  }
+
+  // 💰 Coupons
+  async function loadCoupons() {
+    const { data, error } = await supabase.from("coupons").select("*").order("id", { ascending: false });
+    const table = document.getElementById("couponTable");
+    if (error || !data?.length) {
+      table.innerHTML = "<tr><td colspan='6'>No coupons found.</td></tr>";
+      return;
+    }
+    table.innerHTML = data.map(c => `
+      <tr>
+        <td>${c.code}</td>
+        <td>${c.description || '-'}</td>
+        <td>${c.discount_percent}%</td>
+        <td>₹${c.min_purchase}</td>
+        <td>${c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "—"}</td>
+        <td><button class="delete-btn" onclick="deleteCoupon(${c.id})">🗑️</button></td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("couponForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const code = document.getElementById("couponCode").value.trim().toUpperCase();
+    const desc = document.getElementById("couponDescription").value.trim();
+    const discount = parseInt(document.getElementById("discountPercent").value);
+    const min = parseFloat(document.getElementById("minPurchase").value) || 0;
+    const expiry = document.getElementById("expiryDate").value
+      ? new Date(document.getElementById("expiryDate").value).toISOString()
+      : null;
+
+    await supabase.from("coupons").insert([{ code, description: desc, discount_percent: discount, min_purchase: min, expires_at: expiry }]);
+    document.getElementById("couponStatus").innerText = "✅ Coupon added!";
+    e.target.reset();
+    loadCoupons();
+  });
+
+  async function deleteCoupon(id) {
+    if (!confirm("Delete this coupon?")) return;
+    await supabase.from("coupons").delete().eq("id", id);
+    loadCoupons();
+  }
+
+  // 🚀 Init
+  loadProducts();
+  loadCoupons();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,950 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perlyn — Shipping Details</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Gilda+Display&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f3e4db;
+      --accent: #b98474;
+      --text: #4b3b32;
+      --light: #fff6f0;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: var(--light);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+    }
+
+    h1 {
+      font-family: 'Gilda Display', serif;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d5bfb2;
+      font-size: 16px;
+      background: #fff;
+      font-family: 'Cormorant Garamond', serif;
+      box-sizing: border-box;
+    }
+
+    textarea { resize: none; }
+
+    .counter {
+      text-align: right;
+      font-size: 14px;
+      color: #7b5b4a;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 18px;
+      font-family: 'Cormorant Garamond', serif;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: block;
+      margin: 30px auto 10px;
+    }
+
+    .btn:hover {
+      background: #a36c5c;
+      transform: translateY(-2px);
+    }
+
+    .confirmation {
+      margin-top: 40px;
+      display: none;
+      background: #fffdfb;
+      border: 1px solid #e3cabc;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary {
+      background: var(--light);
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+
+    .summary h3 {
+      color: var(--accent);
+      font-family: 'Gilda Display', serif;
+    }
+
+    .confirm-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 22px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      transition: 0.25s;
+    }
+
+    .back-btn:hover { background: var(--accent); color: #fff; }
+
+    .order-msg {
+      text-align: center;
+      font-size: 18px;
+      color: #3a814e;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Shipping Details</h1>
+    <form id="shippingForm">
+      <label>Full Name *</label>
+      <input type="text" id="name" required>
+
+      <label>Phone Number *</label>
+      <input type="text" id="phone" maxlength="10" required>
+
+      <label>Pincode *</label>
+      <input type="text" id="pincode" maxlength="6" required>
+
+      <label>City</label>
+      <input type="text" id="city" readonly>
+
+      <label>State</label>
+      <input type="text" id="state" readonly>
+
+      <label>Full Address *</label>
+      <textarea id="address" rows="3" required></textarea>
+
+      <label>Personalized Message (optional)</label>
+      <textarea id="message" rows="2" maxlength="150" placeholder="Eg: Happy Birthday! Have a great year ahead."></textarea>
+      <div class="counter"><span id="charCount">0</span>/150</div>
+
+      <button type="submit" class="btn">Review & Confirm</button>
+    </form>
+
+    <div id="confirmation" class="confirmation">
+      <h2>Order Confirmation</h2>
+      <div class="summary" id="orderSummary">
+        <p>Loading summary...</p>
+      </div>
+      <div class="confirm-btns">
+        <button class="back-btn" onclick="backToForm()">Back</button>
+        <button class="btn" onclick="confirmAndPay()">Confirm & Pay</button>
+      </div>
+    </div>
+
+    <div id="orderMessage" class="order-msg" style="display:none;">
+      ✅ ORDER PLACED! <br>
+      Will dispatch within 3 days of confirmation and deliver within 5–7 days after dispatch.
+      <br><br>
+      <button class="btn" onclick="window.location.href='index.html'">Continue Shopping</button>
+    </div>
+  </div>
+
+  <script>
+    const supabase = window.supabase.createClient(
+      "https://rlxfpyrzxfheufhuetju.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+    );
+
+    const form = document.getElementById("shippingForm");
+    const confirmation = document.getElementById("confirmation");
+    const orderSummary = document.getElementById("orderSummary");
+
+    let cartItems = [];
+    let subtotal = 0, discount = 0, shipping = 0, total = 0;
+
+    // 💌 Message counter
+    document.getElementById("message").addEventListener("input", e => {
+      document.getElementById("charCount").textContent = e.target.value.length;
+    });
+
+    // 🏙️ Pincode autofill
+    document.getElementById("pincode").addEventListener("input", async e => {
+      const pincode = e.target.value;
+      if (pincode.length === 6) {
+        try {
+          const res = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+          const data = await res.json();
+          if (data[0].Status === "Success") {
+            const info = data[0].PostOffice[0];
+            document.getElementById("city").value = info.District;
+            document.getElementById("state").value = info.State;
+          }
+        } catch (err) { console.error("Pincode lookup failed", err); }
+      }
+    });
+
+    // 🛒 Load user cart
+    async function loadCart() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { alert("Please login first."); return; }
+
+      const { data, error } = await supabase
+        .from("cart")
+        .select(`id, quantity, products(name, price)`)
+        .eq("user_id", session.user.id);
+
+      if (error || !data?.length) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      cartItems = data.map(i => ({
+        name: i.products.name,
+        qty: i.quantity,
+        price: i.products.price
+      }));
+
+      subtotal = cartItems.reduce((sum, p) => sum + p.qty * p.price, 0);
+      discount = subtotal >= 1499 ? 150 : 0;
+      shipping = subtotal >= 999 ? 0 : 99;
+      total = subtotal - discount + shipping;
+    }
+
+    // 🚦 Validation & confirm preview
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const phone = document.getElementById("phone").value.trim();
+      if (phone.length !== 10 || isNaN(phone)) {
+        alert("Enter a valid 10-digit phone number.");
+        return;
+      }
+      await loadCart();
+      showConfirmation();
+    });
+
+    function showConfirmation() {
+      const name = document.getElementById("name").value;
+      const phone = document.getElementById("phone").value;
+      const address = document.getElementById("address").value;
+      const city = document.getElementById("city").value;
+      const state = document.getElementById("state").value;
+      const pincode = document.getElementById("pincode").value;
+      const message = document.getElementById("message").value;
+
+      orderSummary.innerHTML = `
+        <h3>Order Details</h3>
+        ${cartItems.map(p => `<p>${p.name} × ${p.qty} — ₹${p.price * p.qty}</p>`).join("")}
+        <p><strong>Subtotal:</strong> ₹${subtotal}</p>
+        <p><strong>Discount:</strong> ₹${discount}</p>
+        <p><strong>Shipping:</strong> ₹${shipping}</p>
+        <p><strong>Total:</strong> ₹${total}</p>
+        <hr>
+        <h3>Customer Details</h3>
+        <p>${name}</p>
+        <p>${address}</p>
+        <p>${city}, ${state} — ${pincode}</p>
+        <p>📞 ${phone}</p>
+        ${message ? `<p><em>Message: ${message}</em></p>` : ""}
+        <hr>
+        <p>🕒 Dispatch within 3 days<br>🚚 Delivery within 5–7 days<br>💳 Prepaid via UPI</p>
+      `;
+
+      form.style.display = "none";
+      confirmation.style.display = "block";
+      window.scrollTo({ top: confirmation.offsetTop, behavior: "smooth" });
+    }
+
+    function backToForm() {
+      confirmation.style.display = "none";
+      form.style.display = "block";
+    }
+
+    // 💰 Payment & PDF
+    async function confirmAndPay() {
+      generatePDFs();
+
+      const upiId = "rathnakumaravel77-3@okaxis";
+      const upiURL = `upi://pay?pa=${upiId}&pn=Perlyn%20Beauty&am=${total}&cu=INR&tn=Order%20from%20Perlyn`;
+      window.location.href = upiURL;
+
+      setTimeout(() => {
+        confirmation.style.display = "none";
+        document.getElementById("orderMessage").style.display = "block";
+      }, 3000);
+    }
+
+    function generatePDFs() {
+      const { jsPDF } = window.jspdf;
+
+      // Shipping PDF
+      const s = new jsPDF();
+      s.text("Perlyn Beauty — Shipping Details", 20, 20);
+      s.text(`Name: ${document.getElementById("name").value}`, 20, 40);
+      s.text(`Phone: ${document.getElementById("phone").value}`, 20, 50);
+      s.text(`Address: ${document.getElementById("address").value}`, 20, 60);
+      s.text(`City: ${document.getElementById("city").value}`, 20, 70);
+      s.text(`State: ${document.getElementById("state").value}`, 20, 80);
+      s.text(`Pincode: ${document.getElementById("pincode").value}`, 20, 90);
+      s.save("Shipping_Details.pdf");
+
+      // Confirmation PDF
+      const c = new jsPDF();
+      c.text("Perlyn Beauty — Order Confirmation", 20, 20);
+      c.text(orderSummary.innerText, 20, 40);
+      c.save("Order_Confirmation.pdf");
+    }
+  </script>
+</body>
+
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perlyn — Shipping Details</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Gilda+Display&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f3e4db;
+      --accent: #b98474;
+      --text: #4b3b32;
+      --light: #fff6f0;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: var(--light);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+    }
+
+    h1 {
+      font-family: 'Gilda Display', serif;
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d5bfb2;
+      font-size: 16px;
+      background: #fff;
+      font-family: 'Cormorant Garamond', serif;
+      box-sizing: border-box;
+    }
+
+    textarea { resize: none; }
+
+    .counter {
+      text-align: right;
+      font-size: 14px;
+      color: #7b5b4a;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 18px;
+      font-family: 'Cormorant Garamond', serif;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: block;
+      margin: 30px auto 10px;
+    }
+
+    .btn:hover {
+      background: #a36c5c;
+      transform: translateY(-2px);
+    }
+
+    .confirmation {
+      margin-top: 40px;
+      display: none;
+      background: #fffdfb;
+      border: 1px solid #e3cabc;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary {
+      background: var(--light);
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+
+    .summary h3 {
+      color: var(--accent);
+      font-family: 'Gilda Display', serif;
+    }
+
+    .confirm-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 22px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      transition: 0.25s;
+    }
+
+    .back-btn:hover { background: var(--accent); color: #fff; }
+
+    .order-msg {
+      text-align: center;
+      font-size: 18px;
+      color: #3a814e;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+
+    .phonepe-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #5f259f 0%, #3c1361 100%);
+      color: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 20px auto;
+      max-width: 300px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .qr-section {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      margin: 20px 0;
+      border: 2px solid var(--accent);
+    }
+
+    #qrcode {
+      display: inline-block;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+    }
+
+    .upi-id {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 16px;
+      margin: 15px 0;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      margin-left: 10px;
+    }
+
+    .payment-instruction {
+      background: #fef8f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    .payment-instruction ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+
+    .payment-instruction li {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Shipping Details</h1>
+    <form id="shippingForm">
+      <label>Full Name *</label>
+      <input type="text" id="name" required>
+
+      <label>Phone Number *</label>
+      <input type="text" id="phone" maxlength="10" required>
+
+      <label>Pincode *</label>
+      <input type="text" id="pincode" maxlength="6" required>
+
+      <label>City</label>
+      <input type="text" id="city" readonly>
+
+      <label>State</label>
+      <input type="text" id="state" readonly>
+
+      <label>Full Address *</label>
+      <textarea id="address" rows="3" required></textarea>
+
+      <label>Personalized Message (optional)</label>
+      <textarea id="message" rows="2" maxlength="150" placeholder="Eg: Happy Birthday! Have a great year ahead."></textarea>
+      <div class="counter"><span id="charCount">0</span>/150</div>
+
+      <button type="submit" class="btn">Review & Confirm</button>
+    </form>
+
+    <div id="confirmation" class="confirmation">
+      <h2>Order Confirmation</h2>
+      <div class="summary" id="orderSummary">
+        <p>Loading summary...</p>
+      </div>
+
+      <div class="phonepe-badge">
+        <span>💜</span>
+        <span>Pay with PhonePe Business</span>
+      </div>
+
+      <div class="qr-section" id="qrSection" style="display:none;">
+        <h3 style="color: var(--accent);">Scan QR Code to Pay</h3>
+        <div id="qrcode"></div>
+        
+        <p style="margin: 20px 0;"><strong>OR</strong></p>
+        
+        <p>Pay to UPI ID:</p>
+        <div class="upi-id">
+          <span id="upiIdDisplay">rathnakumaravel77-3@okaxis</span>
+          <button class="copy-btn" onclick="copyUPI()">Copy UPI ID</button>
+        </div>
+        
+        <div class="payment-instruction">
+          <h4 style="color: var(--accent); margin-top: 0;">Payment Instructions:</h4>
+          <ol>
+            <li>Scan the QR code using any UPI app (PhonePe, GPay, Paytm, etc.)</li>
+            <li>OR copy the UPI ID and paste in your UPI app</li>
+            <li>Enter amount: <strong>₹<span id="amountDisplay">0</span></strong></li>
+            <li>Complete the payment</li>
+            <li>Take a screenshot of payment confirmation</li>
+          </ol>
+        </div>
+
+        <button class="btn" onclick="confirmPaymentDone()">I've Completed Payment ✓</button>
+      </div>
+
+      <div class="confirm-btns" id="confirmBtns">
+        <button class="back-btn" onclick="backToForm()">Back</button>
+        <button class="btn" onclick="confirmAndPay()">Confirm & Pay ₹<span id="totalBtn">0</span></button>
+      </div>
+    </div>
+
+    <div id="orderMessage" class="order-msg" style="display:none;">
+      ✅ ORDER PLACED SUCCESSFULLY! <br><br>
+      Order ID: <strong id="displayOrderId"></strong><br><br>
+      Payment Amount: <strong>₹<span id="finalAmount">0</span></strong><br><br>
+      Will dispatch within 3 days and deliver within 5–7 days after dispatch.
+      <br><br>
+      <button class="btn" onclick="window.location.href='index.html'">Continue Shopping</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    // ============================================
+    // 🔧 PRODUCTION CONFIGURATION
+    // ============================================
+    const PRODUCTION_MODE = true; // Change to true for production
+    
+    let supabaseClient;
+    
+    // Initialize Supabase
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.supabase) {
+        supabaseClient = window.supabase.createClient(
+          "https://rlxfpyrzxfheufhuetju.supabase.co",
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+        );
+      }
+    });
+
+    const form = document.getElementById("shippingForm");
+    const confirmation = document.getElementById("confirmation");
+    const orderSummary = document.getElementById("orderSummary");
+
+    let cartItems = [];
+    let subtotal = 0, discount = 0, shipping = 0, total = 0;
+    let currentOrderId = "";
+    let currentUserId = null;
+
+    // PhonePe Business UPI ID
+    const PHONEPE_BUSINESS_UPI = "rathnakumaravel77-3@okaxis";
+
+    // 💌 Message counter
+    document.getElementById("message").addEventListener("input", e => {
+      document.getElementById("charCount").textContent = e.target.value.length;
+    });
+
+    // 🏙️ Pincode autofill
+    document.getElementById("pincode").addEventListener("input", async e => {
+      const pincode = e.target.value;
+      if (pincode.length === 6) {
+        try {
+          const res = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+          const data = await res.json();
+          if (data[0].Status === "Success") {
+            const info = data[0].PostOffice[0];
+            document.getElementById("city").value = info.District;
+            document.getElementById("state").value = info.State;
+          }
+        } catch (err) { console.error("Pincode lookup failed", err); }
+      }
+    });
+
+    // 🛒 Load cart from Supabase (PRODUCTION)
+    async function loadCart() {
+      if (!PRODUCTION_MODE) {
+        console.log("Development mode - using test data");
+        return;
+      }
+
+      if (!supabaseClient) {
+        alert("System error. Please refresh the page.");
+        return;
+      }
+
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) { 
+        alert("Please login first."); 
+        window.location.href = "login.html";
+        return; 
+      }
+
+      currentUserId = session.user.id;
+
+      const { data, error } = await supabaseClient
+        .from("cart")
+        .select(`id, quantity, products(name, price)`)
+        .eq("user_id", session.user.id);
+
+      if (error || !data?.length) {
+        alert("Your cart is empty!");
+        window.location.href = "index.html";
+        return;
+      }
+
+      cartItems = data.map(i => ({
+        name: i.products.name,
+        qty: i.quantity,
+        price: i.products.price
+      }));
+
+      // Calculate totals
+      subtotal = cartItems.reduce((sum, p) => sum + p.qty * p.price, 0);
+      discount = subtotal >= 1499 ? 150 : 0;
+      shipping = subtotal >= 999 ? 0 : 99;
+      total = subtotal - discount + shipping;
+    }
+
+    // 🚦 Form submission
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const phone = document.getElementById("phone").value.trim();
+      if (phone.length !== 10 || isNaN(phone)) {
+        alert("Enter a valid 10-digit phone number.");
+        return;
+      }
+      await loadCart();
+      showConfirmation();
+    });
+
+    function showConfirmation() {
+      const name = document.getElementById("name").value;
+      const phone = document.getElementById("phone").value;
+      const address = document.getElementById("address").value;
+      const city = document.getElementById("city").value;
+      const state = document.getElementById("state").value;
+      const pincode = document.getElementById("pincode").value;
+      const message = document.getElementById("message").value;
+
+      orderSummary.innerHTML = `
+        <h3>Order Details</h3>
+        ${cartItems.map(p => `<p>${p.name} × ${p.qty} — ₹${p.price * p.qty}</p>`).join("")}
+        <p><strong>Subtotal:</strong> ₹${subtotal}</p>
+        <p><strong>Discount:</strong> -₹${discount}</p>
+        <p><strong>Shipping:</strong> ₹${shipping}</p>
+        <p style="font-size: 20px; color: var(--accent);"><strong>Total:</strong> ₹${total}</p>
+        <hr>
+        <h3>Shipping To</h3>
+        <p><strong>${name}</strong></p>
+        <p>${address}</p>
+        <p>${city}, ${state} — ${pincode}</p>
+        <p>📞 ${phone}</p>
+        ${message ? `<p><em>"${message}"</em></p>` : ""}
+        <hr>
+        <p>🕒 Dispatch within 3 days<br>🚚 Delivery within 5–7 days<br>💜 Pay via PhonePe Business</p>
+      `;
+
+      document.getElementById("totalBtn").textContent = total;
+      form.style.display = "none";
+      confirmation.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToForm() {
+      confirmation.style.display = "none";
+      document.getElementById("qrSection").style.display = "none";
+      document.getElementById("confirmBtns").style.display = "flex";
+      form.style.display = "block";
+    }
+
+    // 💰 PhonePe Business Payment
+    function confirmAndPay() {
+      // Generate Order ID
+      currentOrderId = "PERLYN" + Date.now();
+      
+      // Generate PDFs
+      generatePDFs();
+      
+      // Hide buttons, show QR section
+      document.getElementById("confirmBtns").style.display = "none";
+      document.getElementById("qrSection").style.display = "block";
+      document.getElementById("amountDisplay").textContent = total;
+      
+      // Generate QR Code
+      generateQRCode();
+      
+      window.scrollTo({ top: document.getElementById("qrSection").offsetTop - 100, behavior: "smooth" });
+    }
+
+    // Generate UPI QR Code
+    function generateQRCode() {
+      const qrcodeContainer = document.getElementById("qrcode");
+      qrcodeContainer.innerHTML = "";
+      
+      const upiString = `upi://pay?pa=${PHONEPE_BUSINESS_UPI}&pn=Perlyn%20Beauty&am=${total}&cu=INR&tn=Order%20${currentOrderId}`;
+      
+      new QRCode(qrcodeContainer, {
+        text: upiString,
+        width: 256,
+        height: 256,
+        colorDark: "#5f259f",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    // Copy UPI ID
+    function copyUPI() {
+      const upiId = PHONEPE_BUSINESS_UPI;
+      navigator.clipboard.writeText(upiId).then(() => {
+        alert("✓ UPI ID copied: " + upiId);
+      }).catch(() => {
+        const input = document.createElement('input');
+        input.value = upiId;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        alert("✓ UPI ID copied: " + upiId);
+      });
+    }
+
+    // Confirm Payment Done
+    async function confirmPaymentDone() {
+      if (!confirm("Have you completed the payment of ₹" + total + " to " + PHONEPE_BUSINESS_UPI + "?")) {
+        return;
+      }
+
+      // Save order to Supabase
+      if (PRODUCTION_MODE && supabaseClient) {
+        await saveOrderToDatabase();
+        await clearCart();
+      }
+
+      // Show success message
+      document.getElementById("displayOrderId").textContent = currentOrderId;
+      document.getElementById("finalAmount").textContent = total;
+      confirmation.style.display = "none";
+      document.getElementById("orderMessage").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 💾 Save order to Supabase
+    async function saveOrderToDatabase() {
+      try {
+        const customerDetails = {
+          name: document.getElementById("name").value,
+          phone: document.getElementById("phone").value,
+          address: document.getElementById("address").value,
+          city: document.getElementById("city").value,
+          state: document.getElementById("state").value,
+          pincode: document.getElementById("pincode").value,
+          message: document.getElementById("message").value
+        };
+
+        const { error } = await supabaseClient.from("orders").insert({
+          order_id: currentOrderId,
+          user_id: currentUserId,
+          customer_name: customerDetails.name,
+          customer_phone: customerDetails.phone,
+          shipping_address: `${customerDetails.address}, ${customerDetails.city}, ${customerDetails.state} - ${customerDetails.pincode}`,
+          personalized_message: customerDetails.message,
+          items: cartItems,
+          subtotal: subtotal,
+          discount: discount,
+          shipping_cost: shipping,
+          total_amount: total,
+          payment_status: "pending",
+          payment_method: "phonepe_business",
+          upi_id: PHONEPE_BUSINESS_UPI,
+          order_status: "placed",
+          created_at: new Date().toISOString()
+        });
+
+        if (error) {
+          console.error("Order save error:", error);
+          alert("Order placed but failed to save. Please contact support with Order ID: " + currentOrderId);
+        }
+      } catch (err) {
+        console.error("Failed to save order:", err);
+      }
+    }
+
+    // 🗑️ Clear cart after order
+    async function clearCart() {
+      try {
+        if (currentUserId) {
+          await supabaseClient
+            .from("cart")
+            .delete()
+            .eq("user_id", currentUserId);
+        }
+      } catch (err) {
+        console.error("Failed to clear cart:", err);
+      }
+    }
+
+    // 📄 Generate PDFs
+    function generatePDFs() {
+      const { jsPDF } = window.jspdf;
+
+      // Shipping Label PDF
+      const s = new jsPDF();
+      s.setFontSize(18);
+      s.text("Perlyn Beauty - Shipping Label", 20, 20);
+      s.setFontSize(12);
+      s.text(`Order ID: ${currentOrderId}`, 20, 35);
+      s.text(`Ship To:`, 20, 50);
+      s.text(document.getElementById("name").value, 20, 60);
+      s.text(document.getElementById("address").value, 20, 70);
+      s.text(`${document.getElementById("city").value}, ${document.getElementById("state").value}`, 20, 80);
+      s.text(`PIN: ${document.getElementById("pincode").value}`, 20, 90);
+      s.text(`Phone: ${document.getElementById("phone").value}`, 20, 100);
+      const msg = document.getElementById("message").value;
+      if (msg) s.text(`Message: ${msg}`, 20, 110);
+      s.save(`Shipping_${currentOrderId}.pdf`);
+
+      // Invoice PDF
+      const c = new jsPDF();
+      c.setFontSize(18);
+      c.text("Perlyn Beauty - Invoice", 20, 20);
+      c.setFontSize(12);
+      c.text(`Order ID: ${currentOrderId}`, 20, 35);
+      c.text(`Date: ${new Date().toLocaleDateString()}`, 20, 45);
+      c.text(`Customer: ${document.getElementById("name").value}`, 20, 55);
+      
+      let yPos = 70;
+      c.text("Items:", 20, yPos);
+      cartItems.forEach(item => {
+        yPos += 10;
+        c.text(`${item.name} x ${item.qty} = Rs.${item.price * item.qty}`, 25, yPos);
+      });
+      
+      yPos += 15;
+      c.text(`Subtotal: Rs.${subtotal}`, 20, yPos);
+      c.text(`Discount: -Rs.${discount}`, 20, yPos + 10);
+      c.text(`Shipping: Rs.${shipping}`, 20, yPos + 20);
+      c.setFontSize(14);
+      c.text(`TOTAL: Rs.${total}`, 20, yPos + 35);
+      
+      c.save(`Invoice_${currentOrderId}.pdf`);
+    }
+  </script>
+</body>
+
+</html>

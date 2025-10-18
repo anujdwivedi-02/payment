@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perlyn — Cart</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+
+  <style>
+    :root {
+      --bg: #f3e4db;
+      --accent: #b98474;
+      --text: #4b3b32;
+      --light: #fff6f0;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 500;
+      transition: color 0.3s ease;
+      font-size: 17px;
+    }
+
+    .nav a:hover {
+      color: var(--accent);
+    }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hamburger span {
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .hamburger {
+        display: flex;
+      }
+
+      .nav {
+        display: none;
+        flex-direction: column;
+        background: var(--light);
+        position: absolute;
+        top: 70px;
+        right: 20px;
+        padding: 16px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        gap: 12px;
+      }
+
+      .nav.active {
+        display: flex;
+      }
+
+      .nav a {
+        font-size: 16px;
+      }
+    }
+
+    /* ===== CART ITEMS ===== */
+    .cart-container {
+      max-width: 1000px;
+      margin: 30px auto 110px;
+      padding: 0 16px;
+    }
+
+
+
+    .cart-item:hover {
+      transform: scale(1.01);
+    }
+
+    .cart-item img {
+      width: 85px;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+      margin-top: -16px;
+      /* 🔼 lifted more upward */
+    }
+
+    .item-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      margin-top: -14px;
+      /* 🔼 lifted text block more */
+      padding-right: 100px;
+    }
+
+
+    .item-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 2px;
+    }
+
+    .category {
+      font-size: 13px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .shade {
+      font-size: 15px;
+      color: #7b5b4a;
+      font-style: italic;
+      margin: 2px 0 6px;
+    }
+
+    .item-price {
+      font-family: 'Gilda Display', serif;
+      font-size: 18px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .qty-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+
+    .qty-btn:active {
+      transform: scale(0.9);
+      opacity: 0.8;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #a04c4c;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 6px;
+      transition: color 0.3s ease;
+    }
+
+    .remove-btn:hover {
+      color: var(--accent);
+    }
+
+    .subtotal {
+      font-family: 'Gilda Display', serif;
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--text);
+      text-align: right;
+      min-width: 80px;
+    }
+
+    /* ===== COUPON SYSTEM ===== */
+    .coupon-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    .coupon-input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e3cabc;
+      width: 90%;
+      background: #fff6f0;
+      text-align: center;
+      font-size: 16px;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .apply-coupon,
+    .remove-coupon {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .apply-coupon:hover,
+    .remove-coupon:hover {
+      background: #a36c5c;
+    }
+
+    .apply-coupon:active,
+    .remove-coupon:active {
+      transform: scale(0.95);
+      opacity: 0.9;
+    }
+
+    .coupon-msg {
+      font-size: 15px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 4px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    /* ===== STICKY FOOTER ===== */
+    .cart-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: var(--light);
+      border-top: 1px solid #e3cabc;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 99;
+    }
+
+.free-ship {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-style: italic;
+  color: #b98474;
+  letter-spacing: 0.3px;
+  transition: color 0.3s ease;
+}
+
+
+    .free-ship.unlocked {
+      color: #3a814e;
+    }
+
+    .cart-total {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'Gilda Display', serif;
+    }
+
+.buy-now {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-family: 'Cormorant Garamond', serif; /* 🔥 same as product title */
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 10px 28px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 8px rgba(185, 132, 116, 0.3);
+}
+
+.buy-now:hover {
+  background: #a36c5c;
+  transform: translateY(-2px);
+}
+
+.buy-now:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
+
+
+    .subtotal {
+      text-align: right;
+      font-size: 18px;
+      min-width: 70px;
+      align-self: center;
+    }
+
+    .item-price {
+      margin-bottom: 2px;
+    }
+
+    .qty-controls {
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+
+    .cart-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--light);
+      border-radius: 14px;
+      padding: 12px 18px 18px;
+      /* 🔼 top padding reduced to bring everything up */
+      margin-bottom: 18px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+    }
+
+    /* 📱 FINAL PERFECT ALIGNMENT FIX */
+@media (max-width: 768px) {
+  .cart-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .cart-item img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  .item-info {
+    flex: 1;
+    padding-right: 100px;
+    margin-top: 0;
+  }
+
+  .item-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .category {
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .shade {
+    font-size: 15px;
+    color: #7b5b4a;
+    font-style: italic;
+    margin: 2px 0 6px;
+  }
+
+  .item-price {
+    font-family: 'Gilda Display', serif;
+    font-size: 17px;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  /* ➕➖ aligned with "Lip Gloss" */
+  .qty-top {
+    position: absolute;
+    top: 44px; /* 🔥 perfectly level with "Lip Gloss" */
+    right: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff6f0;
+    border-radius: 18px;
+    padding: 4px 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    z-index: 3;
+  }
+
+  .qty-top button {
+    padding: 4px 8px;
+    font-size: 15px;
+  }
+
+  /* ❌ "Remove" aligned with description */
+  .remove-btn {
+    position: absolute;
+    top: 80px; /* 🔥 inline with "A juicy rose-plum…" */
+    right: 26px;
+    font-size: 15px;
+    color: #a04c4c;
+  }
+
+  /* 💰 Subtotal */
+  .subtotal {
+    position: absolute;
+    bottom: 14px;
+    right: 20px;
+    font-family: 'Gilda Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+}
+
+
+    /* Hover float effect */
+    .cart-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .item-info {
+      width: 100%;
+    }
+
+    .item-name {
+      font-size: 17px;
+    }
+
+    .shade {
+      font-size: 14px;
+    }
+
+    .item-price {
+      font-size: 17px;
+    }
+
+    .subtotal {
+      text-align: right;
+      font-size: 18px;
+      min-width: 80px;
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .qty-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      margin-top: -8px;
+      /* 👈 lifts quantity up a little */
+    }
+
+    .subtotal div:last-child {
+      margin-top: 10px;
+      /* 👌 adds soft space between qty and ₹total */
+    }
+    .coupon-summary {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+}
+
+.reward-msg {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  color: #7b5b4a;
+  text-align: center;
+}
+
+.offers-btn {
+  background: #fff6f0;
+  color: #b98474;
+  border: 1px solid #e3cabc;
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.25s ease;
+}
+.offers-btn:hover {
+  background: #f1dad0;
+  transform: translateY(-1px);
+}
+/* 🎁 Offers Section Styles */
+.offers-box {
+  background: #fff6f0;
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin: 0 16px 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.offers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #b98474;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.offers-header .view-all {
+  color: #b98474;
+  font-weight: 500;
+  text-decoration: none;
+  font-size: 15px;
+  transition: 0.2s ease;
+}
+
+.offers-header .view-all:hover {
+  color: #a36c5c;
+}
+
+#unlock-msg {
+  margin-top: 6px;
+  font-style: italic;
+  color: #7b5b4a;
+  font-size: 16px;
+}
+
+  </style>
+
+</head>
+
+<body>
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+        <img src="assets/logo.png" width="40" height="40" alt="Perlyn Logo">
+        <span class="brand-text">Perlyn Beauty</span>
+      </div>
+
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <nav class="nav" id="nav-menu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="cart.html" id="cartLink">Cart</a>
+        <a href="account.html" id="accountLink">My Account</a>
+        <a href="faq.html">FAQ</a>
+        <a href="aboutus.html">About Us</a>
+        <a href="menu.html">Menu</a>
+        <button id="logoutBtn" class="logout-btn" style="display:none;">Logout</button>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- ===== CART ===== -->
+  <main class="cart-container" id="cart-container">
+    <p>Loading your cart...</p>
+  </main>
+<!-- 🎁 Offers & Discounts Section -->
+<div class="offers-box">
+  <div class="offers-header">
+    <span>Offers & Discounts</span>
+    <a href="#" onclick="showOffers()" class="view-all">View All →</a>
+  </div>
+  <p id="unlock-msg">Add ₹999 more to unlock coupons</p>
+</div>
+<div class="cart-footer">
+  <div id="free-ship-msg" class="free-ship">Loading offer...</div>
+  <div id="cart-total" class="cart-total">Total: ₹0</div>
+  <div id="reward-msg" class="reward-msg">You’ll earn 🎁 0 reward points!</div>
+  <button id="buyNowBtn" class="buy-now">Buy Now</button>
+</div>
+
+  <script>
+    const supabase = window.supabase.createClient(
+      "https://rlxfpyrzxfheufhuetju.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+    );
+    const cartBox = document.getElementById("cartBox");
+const buyNowBtn = document.getElementById("buyNowBtn");
+
+// Example — simulate Supabase login check
+const isLoggedIn = false;  // change to true if logged in
+const cartItems = [];      // empty cart (you can replace with your real cart data)
+
+buyNowBtn.addEventListener("click", () => {
+  // Case 1 — User not logged in
+  if (!isLoggedIn) {
+    cartBox.innerHTML = `
+      <p>⚠️ Please login to view your cart.</p>
+      <button onclick="loginNow()" style="
+        background:#b98474;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;">
+        Login Now
+      </button>
+    `;
+    return;
+  }
+
+  // Case 2 — Cart is empty
+  if (cartItems.length === 0) {
+    cartBox.innerHTML = `
+      <p>Your cart is empty.</p>
+      <button onclick="shopNow()" style="
+        background:#b98474;color:#fff;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;">
+        Shop Now
+      </button>
+    `;
+    return;
+  }
+
+  // Case 3 — Proceed to checkout
+  alert("Proceeding to checkout...");
+});
+
+function loginNow() {
+  window.location.href = "login.html"; // redirect to your login page
+}
+
+function shopNow() {
+  window.location.href = "shop.html"; // redirect to your shopping page
+}
+
+    async function loadCart() {
+      const { data: { session } } = await supabase.auth.getSession();
+      const cartBox = document.getElementById("cart-container");
+      const totalEl = document.getElementById("cart-total");
+      const freeMsg = document.getElementById("free-ship-msg");
+
+      if (!session) {
+        cartBox.innerHTML = "<p>⚠️ Please login to view your cart.</p>";
+        totalEl.textContent = "Total: ₹0";
+        return;
+      }
+
+      const userId = session.user.id;
+      const { data, error } = await supabase
+        .from("cart")
+        .select(`
+    id,
+    quantity,
+    products (
+      id,
+      name,
+      price,
+      image_url,
+      shade,
+      category
+    )
+  `)
+        .eq("user_id", userId);
+
+
+      if (error || !data || !data.length) {
+        cartBox.innerHTML = "<p>Your cart is empty.</p>";
+        totalEl.textContent = "Total: ₹0";
+        freeMsg.innerHTML = `Add items worth <span>₹999</span> for free shipping.`;
+        freeMsg.classList.remove("unlocked");
+        return;
+      }
+
+      let total = 0;
+      cartBox.innerHTML = "";
+      data.forEach(item => {
+        const p = item.products;
+        const subtotal = p.price * item.quantity;
+        total += subtotal;
+
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+  <img src="${p.image_url}" alt="${p.name}">
+  <div class="qty-top">
+    <button class="qty-btn" onclick="updateQty(${item.id}, ${item.quantity - 1}, ${p.stock})">−</button>
+    <span style="font-family:'Gilda Display', serif;">${item.quantity}</span>
+    <button class="qty-btn" onclick="updateQty(${item.id}, ${item.quantity + 1}, ${p.stock})">+</button>
+  </div>
+
+  <div class="item-info">
+    <span class="item-name">${p.name}</span>
+    <p class="category">${p.category || "Lip Tint"}</p>
+    <p class="shade">${p.shade || "—"}</p>
+    <span class="item-price">₹${p.price}</span>
+    <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+  </div>
+
+  <div class="subtotal">₹${subtotal}</div>
+`;
+
+
+
+
+
+        cartBox.appendChild(div);
+      });
+
+      totalEl.innerHTML = "Total: ₹" + total.toLocaleString("en-IN");
+      const diff = 999 - total;
+      if (diff > 0) {
+        freeMsg.innerHTML = `<span>₹${diff}</span> away from free shipping (<span>₹999+</span>)`;
+        freeMsg.classList.remove("unlocked");
+      } else {
+        freeMsg.innerHTML = "✅ Free shipping unlocked!";
+        freeMsg.classList.add("unlocked");
+      }
+
+      updateCartCount();
+    }
+
+    async function updateQty(cartId, newQty, stock) {
+      if (newQty <= 0) return removeItem(cartId);
+      if (newQty > stock) return alert("Only " + stock + " left!");
+      await supabase.from("cart").update({ quantity: newQty }).eq("id", cartId);
+      loadCart();
+      updateCartTotal();
+    }
+
+    async function removeItem(cartId) {
+      await supabase.from("cart").delete().eq("id", cartId);
+      loadCart();
+      updateCartTotal();
+    }
+
+    async function updateCartCount() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { count } = await supabase
+        .from("cart")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", session.user.id);
+
+      document.getElementById("cartLink").innerHTML = `Cart (<span style="font-family:'Gilda Display',serif;">${count}</span>)`;
+    }
+
+
+    document.getElementById("buyNowBtn").addEventListener("click", () => {
+      window.location.href = "ship.html"
+    });
+
+    // Hamburger toggle
+    const hamburger = document.getElementById("hamburger");
+    const mobileNav = document.getElementById("nav-menu");
+
+    hamburger.addEventListener("click", e => {
+      e.stopPropagation();
+      mobileNav.classList.toggle("active");
+    });
+    document.addEventListener("click", e => {
+      if (mobileNav.classList.contains("active") && !mobileNav.contains(e.target) && !hamburger.contains(e.target)) {
+        mobileNav.classList.remove("active");
+      }
+    });
+
+    loadCart();
+    // =======================================
+    // 💸 COUPON SYSTEM FOR PERLYN CART
+    // =======================================
+
+    let appliedCoupon = null;
+    let discountAmount = 0;
+
+    // 🧾 Apply Coupon
+    async function applyCoupon() {
+      const input = document.getElementById("couponCode");
+      const msg = document.getElementById("coupon-msg");
+      const removeBtn = document.querySelector(".remove-coupon");
+      const code = input.value.trim().toUpperCase();
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        msg.innerText = "Please login to apply a coupon.";
+        return;
+      }
+
+      if (!code) {
+        msg.innerText = "Enter a coupon code.";
+        return;
+      }
+
+      // 🔹 Check if coupon exists
+      const { data: coupon, error } = await supabase
+        .from("coupons")
+        .select("*")
+        .eq("code", code)
+        .maybeSingle();
+
+      if (error || !coupon) {
+        msg.innerText = "Invalid coupon code.";
+        return;
+      }
+
+      // 🔹 Check expiry
+      const now = new Date();
+      if (coupon.expires_at && new Date(coupon.expires_at) < now) {
+        msg.innerText = "This coupon has expired.";
+        return;
+      }
+
+      // 🔹 Check if user already used it
+      const { data: used } = await supabase
+        .from("coupon_usage")
+        .select("id")
+        .eq("user_id", session.user.id)
+        .eq("coupon_code", code)
+        .maybeSingle();
+
+      if (used) {
+        msg.innerText = "You’ve already used this coupon.";
+        return;
+      }
+
+      // 🔹 Check minimum purchase
+      const subtotal = await getCartSubtotal();
+      if (subtotal < coupon.min_purchase) {
+        msg.innerText = `Add ₹${(coupon.min_purchase - subtotal).toFixed(0)} more to use this coupon.`;
+        return;
+      }
+
+      // ✅ Apply coupon
+      appliedCoupon = coupon;
+      discountAmount = subtotal * (coupon.discount_percent / 100);
+      msg.innerText = `Coupon ${code} applied! You saved ₹${discountAmount.toFixed(0)}.`;
+      removeBtn.style.display = "inline-block";
+      updateCartTotal();
+
+      // 💾 Record usage in Supabase
+      await supabase.from("coupon_usage").insert([
+        {
+          user_id: session.user.id,
+          coupon_code: code
+        }
+      ]);
+
+      saveCoupon();
+    }
+
+
+    // ❌ Remove Coupon
+    function removeCoupon() {
+      appliedCoupon = null;
+      discountAmount = 0;
+      document.getElementById("couponCode").value = "";
+      document.getElementById("coupon-msg").innerText = "Coupon removed.";
+      document.querySelector(".remove-coupon").style.display = "none";
+      updateCartTotal();
+      saveCoupon();
+    }
+
+    // 📦 Calculate Subtotal from DOM
+    async function getCartSubtotal() {
+      const container = document.querySelectorAll(".cart-item .subtotal div:last-child");
+      let subtotal = 0;
+      container.forEach(el => {
+        const val = parseFloat(el.textContent.replace(/[₹,]/g, ""));
+        if (!isNaN(val)) subtotal += val;
+      });
+      return subtotal;
+    }
+// 🧮 Update Total + Free Shipping + Offers UI
+async function updateCartTotal() {
+  const totalEl = document.getElementById("cart-total");
+  const freeMsg = document.getElementById("free-ship-msg");
+  const unlockMsg = document.getElementById("unlock-msg"); // new offers box line
+  const subtotal = await getCartSubtotal();
+
+  let shipping = subtotal >= 999 ? 0 : 99;
+  const total = subtotal - discountAmount + shipping;
+
+  // 💸 Show total + applied coupon details
+  if (discountAmount > 0 && appliedCoupon) {
+    totalEl.innerHTML = `
+      Total: ₹${total.toLocaleString("en-IN")}
+      <br><span style="font-size:15px;color:#3a814e;">
+        (Saved ₹${discountAmount.toFixed(0)} using ${appliedCoupon.code})
+      </span>`;
+  } else {
+    totalEl.innerHTML = `Total: ₹${total.toLocaleString("en-IN")}`;
+  }
+
+  // 🩷 Free shipping message — Lip Gloss font style
+  const diff = 999 - subtotal;
+  freeMsg.style.fontFamily = "'Cormorant Garamond', serif";
+  freeMsg.style.fontStyle = "italic";
+  freeMsg.style.fontSize = "16px";
+  freeMsg.style.letterSpacing = "0.3px";
+  freeMsg.style.color = "#b98474";
+
+  if (diff > 0) {
+    freeMsg.innerHTML = `₹${diff} away from free shipping (₹999+)`;
+    freeMsg.classList.remove("unlocked");
+  } else {
+    freeMsg.innerHTML = "🎉 Free shipping unlocked!";
+    freeMsg.classList.add("unlocked");
+  }
+
+  // 🎁 Offers Unlock Message (Enchanttia-style)
+  if (unlockMsg) {
+    if (subtotal < 599) {
+      const needed = 599 - subtotal;
+      unlockMsg.innerHTML = `Add ₹${needed} more to unlock coupons`;
+    } else {
+      unlockMsg.innerHTML = `🎉 Coupons unlocked! Use <b>AURA10</b> for 10% off`;
+    }
+  }
+
+  // 💝 Reward Points Update
+  updateRewardPoints(total);
+}
+
+// =================================================
+// 🌟 PERLYN — LIVE REWARD POINTS SYSTEM (Supabase)
+// =================================================
+
+async function loadRewardPoints() {
+  const { data: { session } } = await supabase.auth.getSession();
+  const rewardMsg = document.getElementById("reward-msg");
+
+  if (!session) {
+    rewardMsg.textContent = "Login to view your reward points.";
+    return;
+  }
+
+  const userId = session.user.id;
+
+  // 🧾 Fetch or initialize points record
+  let { data: reward, error } = await supabase
+    .from("reward_points")
+    .select("total_points")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("⚠️ Reward fetch failed:", error);
+    rewardMsg.textContent = "Unable to load rewards.";
+    return;
+  }
+
+  if (!reward) {
+    // create empty record if not exists
+    await supabase.from("reward_points").insert([{ user_id: userId, total_points: 0 }]);
+    reward = { total_points: 0 };
+  }
+
+  const currentPoints = reward.total_points;
+  rewardMsg.textContent = `🌟 You currently have ${currentPoints} reward points!`;
+
+  // 🎯 Progress message
+  const nextMilestone = 100;
+  if (currentPoints < nextMilestone) {
+    const needed = nextMilestone - currentPoints;
+    rewardMsg.textContent += ` — Collect ${needed} more for a surprise free gift 🎁`;
+  } else {
+    rewardMsg.textContent += ` — 🎉 You’ve unlocked a free gift!`;
+  }
+}
+
+// run on page load
+window.addEventListener("load", loadRewardPoints);
+
+    // 💾 Save coupon after applying
+    function saveCoupon() {
+      if (appliedCoupon) {
+        localStorage.setItem("appliedCoupon", JSON.stringify(appliedCoupon));
+      } else {
+        localStorage.removeItem("appliedCoupon");
+      }
+    }
+
+
+    // ♻️ Restore coupon if page reloads
+    window.addEventListener("load", async () => {
+      const saved = localStorage.getItem("appliedCoupon");
+      if (saved) {
+        appliedCoupon = JSON.parse(saved);
+        document.getElementById("couponCode").value = appliedCoupon.code;
+        const subtotal = await getCartSubtotal();
+        discountAmount = subtotal * (appliedCoupon.discount_percent / 100);
+        document.querySelector(".remove-coupon").style.display = "inline-block";
+        document.getElementById("coupon-msg").innerText = `Restored ${appliedCoupon.code} coupon.`;
+        updateCartTotal();
+      }
+    });
+
+// ================================
+// 🎁 OFFERS BUTTON FUNCTION
+// ================================
+function showOffers() {
+  alert("Available Offers:\n• AURA10 – 10% off above ₹599\n• FREESHIP – Free shipping above ₹999");
+}
+
+
+
+// =======================================
+// 🎉 FIRST-TIME USER CHECK (AURA10 popup)
+// =======================================
+async function showFirstTimePopup() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return; // show only if logged in
+
+  const userId = session.user.id;
+
+  // 🧾 check if user has any orders already
+  const { data: orders } = await supabase
+    .from("orders")
+    .select("id")
+    .eq("user_id", userId)
+    .limit(1);
+
+  const popupShown = localStorage.getItem("firstPopupShown");
+
+  // 🩷 show only if they have no orders + not shown before
+  if ((!orders || orders.length === 0) && !popupShown) {
+    document.getElementById("coupon-popup").style.display = "flex";
+    localStorage.setItem("firstPopupShown", "true");
+
+    // auto-hide after 10 sec for smoother UX
+    setTimeout(() => closePopup(), 10000);
+  }
+}
+
+// ✅ run on page load (instead of generic popup)
+window.addEventListener("load", showFirstTimePopup);
+// ✅ Popup helper functions
+function copyCode(code) {
+  navigator.clipboard.writeText(code);
+  alert(`Coupon code "${code}" copied!`);
+}
+
+function closePopup() {
+  document.getElementById("coupon-popup").style.display = "none";
+}
+
+  </script>
+  <!-- 🎉 First Purchase Offer Popup -->
+<div id="coupon-popup" class="coupon-popup">
+  <div class="coupon-box">
+    <h3>✨ Welcome Offer!</h3>
+    <p>Get <strong>10% OFF</strong> on your first purchase above ₹599.</p>
+    <p>Use Code: <strong>AURA10</strong></p>
+    <div class="popup-actions">
+      <button onclick="copyCode('AURA10')" class="copy-btn">Copy Code</button>
+      <button onclick="closePopup()" class="close-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 🩷 Coupon Popup Style */
+  .coupon-popup {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .coupon-box {
+    background: #fff6f0;
+    border-radius: 18px;
+    padding: 26px;
+    max-width: 320px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    animation: scaleUp 0.3s ease;
+  }
+
+  .coupon-box h3 {
+    font-family: 'Gilda Display', serif;
+    color: #b98474;
+    margin-bottom: 10px;
+    font-size: 22px;
+  }
+
+  .coupon-box p {
+    margin: 6px 0;
+    font-family: 'Cormorant Garamond', serif;
+    color: #4b3b32;
+    font-size: 16px;
+  }
+
+  .popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .copy-btn, .close-btn {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .copy-btn {
+    background: #b98474;
+    color: #fff;
+  }
+
+  .copy-btn:hover {
+    background: #a36c5c;
+    transform: translateY(-1px);
+  }
+
+  .close-btn {
+    background: #fff;
+    border: 1px solid #b98474;
+    color: #b98474;
+  }
+
+  .close-btn:hover {
+    background: #f3e4db;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scaleUp {
+    from { transform: scale(0.9); opacity: 0.5; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+
+</body>
+
+</html>

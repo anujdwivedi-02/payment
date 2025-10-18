@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQs — Perlyn Beauty</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: #f3e4db;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .faq-container {
+      max-width: 900px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 32px;
+      color: #5a3e36;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid #eee;
+      padding: 20px 0;
+    }
+
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 20px;
+      color: #B98474;
+    }
+
+    .faq-question:hover {
+      color: #9b6e5a;
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 400px;
+      padding-top: 12px;
+    }
+
+    .faq-toggle {
+      font-size: 24px;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-toggle {
+      transform: rotate(45deg);
+    }
+
+    footer {
+      text-align: center;
+      margin: 40px 0;
+      color: #5a3e36;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="faq-container">
+    <h1>Frequently Asked Questions</h1>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        What is Perlyn Beauty’s specialty?
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer">
+        Perlyn focuses on vegan, cruelty-free, and long-lasting lip products designed to enhance natural beauty while keeping your lips hydrated and healthy.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        How long does delivery take?
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer">
+        Orders within India are delivered in 4–7 business days depending on your pincode. You will receive tracking updates via email and SMS.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        Are your products vegan and cruelty-free?
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer">
+        Yes! All Perlyn Beauty products are 100% vegan, cruelty-free, and made with clean ingredients.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        Do you offer free shipping?
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer">
+        Yes, free shipping is available on all orders above ₹999 across India.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        Can I return a product if it’s damaged?
+        <span class="faq-toggle">+</span>
+      </div>
+      <div class="faq-answer">
+        Absolutely. If your product arrives damaged or defective, you can request a replacement or refund within 7 days of delivery.
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    © 2025 Perlyn Beauty | Made by DeeStudio 💄
+  </footer>
+
+  <script>
+    const faqs = document.querySelectorAll('.faq-item');
+    faqs.forEach(faq => {
+      faq.querySelector('.faq-question').addEventListener('click', () => {
+        faq.classList.toggle('active');
+      });
+    });
+  </script>
+</body>
+</html>

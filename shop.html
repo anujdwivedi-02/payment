@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perlyn — Shop</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/@supabase/supabase-js"></script>
+
+  <style>
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .price {
+      font-family: 'Gilda Display', serif;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* 🛍️ Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      justify-items: center;
+      margin-top: 30px;
+    }
+
+    /* ✨ Product Card Design */
+    .product-card {
+      position: relative;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .product-card h3 {
+      font-size: 17px;
+      margin: 6px 0;
+      font-weight: 600;
+    }
+
+    .product-card .price {
+      font-family: 'Gilda Display', serif;
+      color: #b98474;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      background: #b98474;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 7px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #a36c5c;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+      opacity: 0.9;
+    }
+
+   .badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #b98474;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 5;
+}
+
+.badge.new {
+  background: #a36c5c;
+  top: 38px; /* 👈 pushes below Bestseller */
+  right: 10px;
+}
+
+
+/* 🖥️ Reduce product image size only for desktop screens */
+@media (min-width: 1025px) {
+  .product-card img {
+    height: 180px; /* reduce from 220px to 180px */
+    object-fit: cover;
+  }
+}
+
+    /* 🧭 Shop Controls */
+    .shop-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .shop-controls input,
+    .shop-controls select {
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: 'Cormorant Garamond', serif;
+      background: #fff;
+      min-width: 220px;
+    }
+
+    /* 🍔 Hamburger Menu */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .hamburger span {
+      width: 24px;
+      height: 2px;
+      background: #333;
+      border-radius: 2px;
+    }
+
+    /* 📱 Responsive Grid Adjustments */
+    @media (max-width: 1024px) {
+      .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .product-card img {
+        height: 150px;
+      }
+
+      .product-card h3 {
+        font-size: 14.5px;
+      }
+
+      .product-card .price {
+        font-size: 14px;
+      }
+
+      .btn-secondary {
+        font-size: 12.5px;
+        padding: 5px 10px;
+      }
+
+      .container {
+        padding: 0 12px;
+      }
+
+      .shop-controls {
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .category-sort-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .category-sort-row {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      .category-sort-row select {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        font-size: 14px;
+        padding: 8px 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      #categoryFilter {
+        flex: 2;
+      }
+
+      #priceSort {
+        flex: 1.2;
+      }
+
+    }
+
+    /* 🚫 Out of Stock Text */
+    .stock {
+      font-size: 14px;
+      color: #a52a2a;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stock.out {
+      color: red;
+      font-weight: bold;
+    }
+
+    /* 🦶 Footer Layout */
+    .footer-container {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin-top: 20px;
+    }
+
+    .footer-col {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 6px;
+    }
+
+    .footer-col ul li a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .footer-col ul li a:hover {
+      color: #b98474;
+    }
+
+    .footer-bottom {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    /* 🔔 Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #f3e4db;
+      color: #5a3e36;
+      border: 1px solid #e0c7bb;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* 🖥️ Desktop Optimization — Smaller Card, Perfect Alignment */
+/* 🖥️ Desktop Layout — Horizontal Rectangle Card Style */
+@media (min-width: 1025px) {
+  .product-grid {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
+    justify-items: center;
+  }
+
+  .product-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 450px; /* rectangle shape */
+    min-height: 180px;
+    padding: 16px;
+    text-align: left;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .product-card img {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    border-radius: 12px;
+    flex-shrink: 0;
+    margin-right: 16px;
+  }
+
+  .product-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .product-info .price {
+    font-size: 17px;
+    color: #b98474;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .product-info h3 {
+    font-size: 16px;
+    margin: 4px 0;
+    font-weight: 600;
+  }
+
+  .product-info p {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.4;
+    margin: 6px 0;
+  }
+
+  .btn-secondary {
+    align-self: flex-start;
+    font-size: 13.5px;
+    padding: 6px 12px;
+    margin-top: 8px;
+  }
+
+  /* Optional hover polish */
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .badge {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+
+  </style>
+
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="header" style="position:relative;">
+    <div class="container nav-container" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="logo" style="display:flex; align-items:center; gap:8px;">
+        <img src="assets/logo.png" width="45" height="45" alt="Perlyn Logo" />
+        <span class="brand-text">Perlyn Beauty</span>
+      </div>
+
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <nav class="nav" id="nav-menu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="cart.html">Cart</a>
+        <a href="account.html" id="accountLink">My Account</a>
+        <a href="faq.html">FAQ</a>
+        <a href="aboutus.html">About Us</a>
+        <a href="menu.html">Menu</a>
+        <button id="logoutBtn" class="logout-btn" style="display:none;">Logout</button>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- SHOP SECTION -->
+  <main class="container">
+    <h2 class="section-title">Our Collection</h2>
+
+    <div class="shop-controls">
+      <input type="text" id="search" placeholder="Search products...">
+
+      <div class="category-sort-row">
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+          <option value="lip gloss">Lip Gloss</option>
+          <option value="lip tint">Lip Tint</option>
+          <option value="limited edition">Limited Edition</option>
+          <option value="bestseller">Bestseller</option>
+          <option value="newly launched">Newly Launched</option>
+        </select>
+
+        <select id="priceSort">
+          <option value="">Sort</option>
+          <option value="low">Low → High</option>
+          <option value="high">High → Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="product-grid" id="product-list">
+      <!-- Products load here -->
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-container">
+      <!-- Brand Info -->
+      <div class="footer-col">
+        <h3>Perlyn</h3>
+        <p>Gloss that slays, tints that stay</p>
+        <p>Imported Formulas • Clean • Vegan • Cruelty-Free</p>
+        <p>Pan-India Shipping 🇮🇳 | Glow Without Limits</p>
+        <div class="social-icons" style="margin-top:10px;">
+          <a href="https://www.instagram.com/invites/contact/?utm_source=ig_contact_invite&utm_medium=copy_link&utm_content=z8v0z4q"
+            target="_blank">
+            <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram" width="28" height="28" />
+          </a>
+          <a href="https://wa.me/919176100456" target="_blank">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp" width="28" height="28" />
+          </a>
+          <a href="https://www.youtube.com/@PerlynBeauty" target="_blank">
+            <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" alt="YouTube" width="28" height="28" />
+          </a>
+        </div>
+      </div>
+
+      <!-- Shop Links -->
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="shop.html">Lip Gloss</a></li>
+          <li><a href="shop.html">Lip Tint</a></li>
+        </ul>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="aboutus.html">About Us</a></li>
+          <li><a href="contactus.html">Contact Us</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="shipping.html">Shipping Policy</a></li>
+          <li><a href="refund.html">Return & Refund Policy</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="terms.html">Terms & Conditions</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 Perlyn. All Rights Reserved.</p>
+      <p><a href="https://www.deestudio.it.com" target="_blank" class="dee-credit">Made By DeeStudio</a></p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">Added to Cart</div>
+
+  <!-- JS -->
+  <script>
+    const supabase = window.supabase.createClient(
+      "https://rlxfpyrzxfheufhuetju.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJseGZweXJ6eGZoZXVmaHVldGp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg5NTUyMjEsImV4cCI6MjA3NDUzMTIyMX0.BAg91m7aKUeZ2Yez1QrdpeqD5yDLm_KfuCiimEfo8TE"
+    );
+
+    let productsData = [];
+
+    async function loadProducts() {
+      const { data, error } = await supabase.from("products").select("*");
+      if (error) {
+        document.getElementById("product-list").innerHTML =
+          "<p>⚠️ Error loading products.</p>";
+        return;
+      }
+      productsData = data;
+      renderProducts();
+    }
+
+    async function addToCart(productId) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = "account.html";
+        return;
+      }
+      const userId = session.user.id;
+
+      // Check if item already in cart
+      let { data: existing } = await supabase.from("cart")
+        .select("id, quantity").eq("user_id", userId).eq("product_id", productId).single();
+
+      if (existing) {
+        await supabase.from("cart").update({ quantity: existing.quantity + 1 }).eq("id", existing.id);
+      } else {
+        await supabase.from("cart").insert([{ user_id: userId, product_id: productId, quantity: 1 }]);
+      }
+
+      showToast("Added to Cart");
+      updateCartCount();
+    }
+
+    function renderProducts() {
+      const searchValue = document.getElementById("search").value.toLowerCase();
+      const categoryValue = document.getElementById("categoryFilter").value.toLowerCase();
+      const priceSort = document.getElementById("priceSort").value;
+
+      let filtered = productsData.filter(p => {
+        const matchesSearch = p.name.toLowerCase().includes(searchValue);
+
+        const matchesCategory =
+          categoryValue === "bestseller"
+            ? p.bestseller === true
+            : categoryValue === "newly launched"
+              ? p.newly_launched === true
+              : categoryValue
+                ? (p.category && p.category.toLowerCase() === categoryValue)
+                : true;
+
+        return matchesSearch && matchesCategory;
+      });
+
+      if (priceSort === "low") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (priceSort === "high") {
+        filtered.sort((a, b) => b.price - a.price);
+      }
+
+      const container = document.getElementById("product-list");
+      container.innerHTML = "";
+
+      if (!filtered.length) {
+        container.innerHTML = "<p>No matching products found.</p>";
+        return;
+      }
+
+      filtered.forEach((product) => {
+        const card = document.createElement("div");
+        card.classList.add("product-card");
+
+        let stockText = "";
+        if (product.stock === 0) {
+          stockText = `<p class="stock out">Out of Stock</p>`;
+        } else if (product.stock <= 3) {
+          stockText = `<p class="stock">Only ${product.stock} left</p>`;
+        }
+
+       card.innerHTML = `
+  ${product.bestseller ? `<span class="badge">Bestseller</span>` : ""}
+  ${product.newly_launched ? `<span class="badge new">New!</span>` : ""}
+  <img src="${product.image_url}" alt="${product.name}" class="product-img" />
+  <div class="product-info">
+    <span class="price">₹${product.price}</span>
+    <h3>${product.name}</h3>
+    <p>${product.card_description || ""}</p>
+    ${stockText}
+    <button class="btn-secondary" ${product.stock === 0 ? "disabled" : ""} onclick="addToCart(${product.id})">
+      ${product.stock === 0 ? "Sold Out" : "Add to Cart"}
+    </button>
+  </div>
+`;
+
+
+
+        card.querySelector("img").addEventListener("click", () => {
+          window.location.href = "product.html?id=" + product.id;
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    async function updateCartCount() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      const { count } = await supabase.from("cart")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", session.user.id);
+      const cartLink = document.getElementById("cartLink");
+      cartLink.innerText = `Cart (${count})`;
+    }
+
+    document.getElementById("search").addEventListener("input", renderProducts);
+    document.getElementById("categoryFilter").addEventListener("change", renderProducts);
+    document.getElementById("priceSort").addEventListener("change", renderProducts);
+
+    loadProducts();
+    updateCartCount();
+
+    supabase
+      .channel("products-changes")
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () => {
+        loadProducts();
+      })
+      .subscribe();
+
+    // Hamburger Toggle with Close
+    const hamburger = document.getElementById("hamburger");
+    const mobileNav = document.getElementById("mobileNav");
+
+    hamburger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      mobileNav.classList.toggle("active");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (mobileNav.classList.contains("active") && !mobileNav.contains(e.target) && !hamburger.contains(e.target)) {
+        mobileNav.classList.remove("active");
+      }
+    });
+
+    mobileNav.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        mobileNav.classList.remove("active");
+      });
+    });
+  </script>
+</body>
+
+</html>
+
+
+
